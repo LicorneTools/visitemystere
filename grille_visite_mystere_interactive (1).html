@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visite mystère – Concession automobile</title>
+<style>
+:root{--navy:#17365d;--blue:#245a91;--light:#f2f6fa;--line:#d7e0e8;--text:#1e2935;--muted:#607080;--green:#18794e;--red:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f6;color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(120deg,#17365d,#28669b);color:#fff;padding:25px 18px}
+.wrap{max-width:1100px;margin:auto}
+h1{font-size:clamp(22px,4vw,32px);margin:0 0 7px}
+header p{margin:0;color:#e4edf5;font-size:14px}
+main{max-width:1100px;margin:20px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #102a430a}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:#415365;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #c7d2dd;border-radius:7px;font:inherit;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid #9bc3e8;border-color:var(--blue)}
+h2{font-size:18px;color:var(--navy);margin:0 0 13px}
+h3{font-size:15px;color:var(--navy);margin:18px 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.progress{height:9px;background:#e7edf3;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress>div{height:100%;width:0;background:#2c7aaf;transition:width .2s}
+.scoreline{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.score{font-size:22px;font-weight:700;color:var(--navy)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--navy);color:#fff;font-size:12px;text-align:left;padding:10px 8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;font-size:13px;vertical-align:middle}
+tr:nth-child(even) td{background:#f8fafc}
+td.num{width:42px;color:var(--muted);text-align:center}
+td.criterion{min-width:260px;line-height:1.4}
+td.choice{width:65px;text-align:center}
+.choice input{width:18px;height:18px;accent-color:var(--blue);cursor:pointer}
+td.note{min-width:160px}
+.note input{padding:7px;font-size:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:13px}
+.primary{background:var(--navy);color:#fff}
+.secondary{background:#e8eef4;color:var(--navy)}
+.danger{background:#fff0ef;color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:12px;color:var(--muted);margin-top:9px}
+#historyTable td{font-size:12px}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+footer{text-align:center;color:#718096;font-size:11px;padding:12px}
+@media(max-width:650px){
+ .card{padding:13px}
+ table,tbody,tr,td{display:block;width:100%}
+ thead{display:none}
+ tbody tr{border:1px solid var(--line);border-radius:8px;margin:9px 0;padding:7px;background:#fff}
+ td{border:0;padding:5px 3px}
+ td.num{display:none}
+ td.criterion{min-width:0;font-weight:600}
+ td.choice{display:inline-flex;width:32%;align-items:center;gap:5px;text-align:left}
+ td.choice:before{font-size:12px;color:var(--muted)}
+ td.choice.yes:before{content:"Oui"}
+ td.choice.no:before{content:"Non"}
+ td.choice.na:before{content:"N/A"}
+ td.note{min-width:0}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Grille de visite mystère</h1>
+<p>Concession automobile · Évaluation binaire de l’accueil et des pratiques commerciales</p>
+</div></header>
+<main>
+<section class="card">
+<h2>Informations sur la visite</h2>
+<div class="meta">
+<div><label for="personType">Type de personne évaluée *</label>
+<select id="personType">
+<option value="auto">Commercial automobile</option>
+<option value="parts">Commercial pièces détachées</option>
+<option value="reception">Réceptionniste</option>
+</select></div>
+<div><label for="concession">Concession</label><input id="concession" placeholder="Nom de la concession"></div>
+<div><label for="personName">Nom du collaborateur évalué</label><input id="personName" placeholder="Nom et prénom"></div>
+<div><label for="evaluator">Évaluateur</label><input id="evaluator" placeholder="Nom de l’évaluateur"></div>
+<div><label for="visitDate">Date de la visite</label><input id="visitDate" type="date"></div>
+<div><label for="visitTime">Heure de la visite</label><input id="visitTime" type="time"></div>
+<div><label for="scenario">Scénario / motif de visite</label><input id="scenario" placeholder="Ex. : recherche d’un véhicule familial"></div>
+</div>
+<p class="hint">Pour chaque critère, cochez une seule réponse : OUI si le comportement est clairement observé, NON s’il est absent ou insuffisant, N/A s’il n’a pas pu être observé dans le scénario.</p>
+</section>
+
+<section class="card">
+<div class="scoreline"><div><div class="hint">Taux de conformité</div><div class="score" id="score">—</div></div>
+<div style="flex:1;min-width:150px"><div class="hint" id="countText">Aucun critère évalué</div><div class="progress"><div id="progressBar"></div></div><div class="hint" id="level">Complétez la grille pour obtenir le niveau.</div></div></div>
+</section>
+
+<section class="card">
+<h2 id="gridTitle">Évaluation – Commercial automobile</h2>
+<div id="criteria"></div>
+<div style="margin-top:16px"><label for="generalComment">Observations générales / faits marquants</label><textarea id="generalComment" rows="3" placeholder="Décrivez les faits observés, les paroles du client ou les situations particulières…"></textarea></div>
+<div class="actions">
+<button class="primary" id="saveBtn">Enregistrer les résultats</button>
+<button class="secondary" id="exportCurrent">Exporter cette évaluation en CSV</button>
+<button class="secondary" id="exportAll">Exporter l’historique complet en CSV</button>
+<button class="danger" id="resetBtn">Effacer la grille</button>
+</div>
+<div class="status" id="message" aria-live="polite">Les évaluations enregistrées sont conservées dans le stockage local de ce navigateur.</div>
+</section>
+
+<section class="card">
+<h2>Historique des évaluations enregistrées</h2>
+<div id="history"></div>
+<div class="actions"><button class="danger" id="clearHistory">Supprimer l’historique local</button></div>
+<p class="hint">L’historique est conservé sur cet appareil et dans ce navigateur. Exportez régulièrement le CSV pour archiver ou partager les résultats.</p>
+</section>
+</main>
+<footer>Outil de diagnostic pédagogique · Visite mystère – Concession automobile</footer>
+<script>
+const rubrics = {
+reception: [
+["A. ACCUEIL ET PREMIER CONTACT",[
+"Le réceptionniste remarque spontanément l’arrivée du client et interrompt son activité si nécessaire.",
+"Il établit un contact visuel et adresse un sourire naturel au client.",
+"Il accueille le client avec une formule de bienvenue professionnelle et personnalisée.",
+"Il se présente ou demande le nom du client lorsque cela est pertinent.",
+"Il adopte une posture ouverte, dynamique et orientée vers le client.",
+"Il utilise un langage professionnel, courtois et adapté à son interlocuteur."
+]],
+["B. IDENTIFICATION ET COMPRÉHENSION DE LA DEMANDE",[
+"Il pose des questions pour identifier précisément le motif de la visite.",
+"Il pratique l’écoute active sans interrompre inutilement le client.",
+"Il reformule la demande pour s’assurer de sa bonne compréhension.",
+"Il vérifie les informations essentielles avant d’orienter le client."
+]],
+["C. ORIENTATION ET PRISE EN CHARGE",[
+"Il propose une orientation adaptée à la demande du client.",
+"Il accompagne personnellement le client vers le bon interlocuteur lorsque nécessaire.",
+"Il informe le client du délai d’attente et prend les dispositions nécessaires à son confort.",
+"Il s’assure que le client a effectivement été pris en charge par le service concerné.",
+"Il reste attentif au client pendant toute la durée de sa présence."
+]],
+["D. PRISE DE CONGÉ",[
+"Il vérifie que le client a obtenu l’information ou l’aide recherchée.",
+"Il prend congé avec une formule personnalisée et professionnelle."
+]]
+],
+auto: [
+["A. PRISE DE CONTACT",[
+"Le commercial prend spontanément l’initiative du premier contact.",
+"Il se présente et crée immédiatement un climat de confiance.",
+"Il adopte une attitude professionnelle, chaleureuse et rassurante.",
+"Il cherche à connaître la raison de la visite avant de présenter ses produits."
+]],
+["B. DÉCOUVERTE ET QUALIFICATION DES BESOINS",[
+"Il utilise des questions ouvertes pour faire parler le client.",
+"Il identifie l’utilisation principale envisagée pour le véhicule.",
+"Il cherche à comprendre les motivations profondes de l’achat.",
+"Il identifie les critères prioritaires du client (confort, consommation, sécurité, espace, performance…).",
+"Il identifie le budget et les possibilités de financement du client.",
+"Il cherche à connaître le délai envisagé pour l’achat.",
+"Il identifie les éventuels autres décideurs dans le processus d’achat.",
+"Il reformule les besoins et fait valider sa compréhension par le client."
+]],
+["C. ARGUMENTATION ET DÉMONSTRATION",[
+"Il sélectionne un modèle en cohérence avec les besoins exprimés.",
+"Il présente les caractéristiques techniques de manière compréhensible.",
+"Il transforme les caractéristiques du véhicule en avantages concrets.",
+"Il relie chaque argument aux motivations personnelles du client.",
+"Il utilise des exemples concrets pour illustrer ses arguments.",
+"Il vérifie régulièrement l’intérêt et la compréhension du client.",
+"Il propose une démonstration ou un essai du véhicule lorsque cela est pertinent."
+]],
+["D. TRAITEMENT DES OBJECTIONS",[
+"Il accueille les objections sans se montrer défensif.",
+"Il questionne le client pour identifier la véritable origine de son objection.",
+"Il reformule l’objection pour confirmer sa compréhension.",
+"Il apporte une réponse argumentée et adaptée à la préoccupation exprimée.",
+"Il vérifie si sa réponse a effectivement levé le doute du client."
+]],
+["E. CONCLUSION ET SUIVI",[
+"Il détecte les signaux d’achat et fait avancer la décision commerciale.",
+"Il propose explicitement une prochaine étape commerciale.",
+"Il propose un devis ou une simulation de financement lorsque cela est pertinent.",
+"Il recueille les coordonnées du client avec son accord.",
+"Il définit un engagement précis de suivi (date, canal, prochaine action).",
+"Il prend congé de manière professionnelle et laisse une impression positive."
+]]
+],
+parts: [
+["A. PRISE DE CONTACT ET COMPRÉHENSION DE LA DEMANDE",[
+"Le commercial prend spontanément l’initiative du contact et accueille le client avec professionnalisme.",
+"Il se présente et adopte une attitude disponible et rassurante.",
+"Il questionne le client pour identifier précisément la pièce recherchée et son besoin.",
+"Il identifie la marque, le modèle, la version et l’année du véhicule concernés.",
+"Il demande les informations techniques nécessaires à l’identification de la pièce (immatriculation, numéro de série ou référence, selon le cas).",
+"Il vérifie la pièce ou la référence avant de confirmer sa compatibilité.",
+"Il reformule la demande pour s’assurer qu’il a bien compris le besoin."
+]],
+["B. CONSEIL ET MAÎTRISE DU PRODUIT",[
+"Il explique clairement les caractéristiques et la fonction de la pièce.",
+"Il vérifie la compatibilité de la pièce avec le véhicule avant de la recommander.",
+"Il propose une solution adaptée à l’usage et au besoin exprimés.",
+"Il explique les différences entre les options disponibles (origine, équivalent ou autre gamme, si applicable).",
+"Il présente les avantages de la solution proposée sans exagération ni information non vérifiée.",
+"Il répond aux questions du client avec précision ou vérifie l’information lorsqu’il ne la maîtrise pas."
+]],
+["C. DISPONIBILITÉ, PRIX ET SOLUTIONS",[
+"Il vérifie la disponibilité réelle de la pièce avant de s’engager.",
+"En cas d’indisponibilité, il propose une alternative ou une commande lorsque cela est possible.",
+"Il annonce le prix de manière claire et précise.",
+"Il explique les délais, les modalités de commande et les conditions applicables.",
+"Il informe le client des éventuelles précautions de montage ou de garantie, selon les règles en vigueur."
+]],
+["D. TRAITEMENT DES OBJECTIONS",[
+"Il accueille les objections sans se montrer défensif.",
+"Il questionne le client pour comprendre l’origine de son hésitation.",
+"Il reformule l’objection pour confirmer sa compréhension.",
+"Il apporte une réponse factuelle et adaptée à la préoccupation exprimée.",
+"Il vérifie si sa réponse a répondu à la préoccupation du client."
+]],
+["E. CONCLUSION ET SUIVI",[
+"Il récapitule la pièce, la référence, la quantité et le prix avant validation.",
+"Il propose de finaliser la vente ou de passer commande lorsque cela est pertinent.",
+"Il précise les prochaines étapes et le délai annoncé.",
+"Il recueille les coordonnées du client avec son accord lorsqu’un suivi est nécessaire.",
+"Il prend congé de manière professionnelle et laisse une impression positive."
+]]
+]
+};
+
+const labels = {reception:"Réceptionniste",auto:"Commercial automobile",parts:"Commercial pièces détachées"};
+const $ = id => document.getElementById(id);
+let currentRubric = [];
+function flatten(r){return r.flatMap(g=>g[1].map(c=>({group:g[0],text:c})))}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const type=$("personType").value, groups=rubrics[type]; currentRubric=flatten(groups);
+ $("gridTitle").textContent="Évaluation – "+labels[type];
+ let n=0, out="";
+ groups.forEach(([heading,items])=>{
+   out+=`<h3>${escapeHtml(heading)}</h3><table><thead><tr><th style="width:42px">N°</th><th>Critère d’observation</th><th style="width:65px;text-align:center">OUI</th><th style="width:65px;text-align:center">NON</th><th style="width:65px;text-align:center">N/A</th><th>Fait observé / commentaire</th></tr></thead><tbody>`;
+   items.forEach(text=>{
+     n++;
+     out+=`<tr><td class="num">${n}</td><td class="criterion">${escapeHtml(text)}</td>
+     <td class="choice yes"><input type="radio" name="r${n}" value="OUI" aria-label="Oui"></td>
+     <td class="choice no"><input type="radio" name="r${n}" value="NON" aria-label="Non"></td>
+     <td class="choice na"><input type="radio" name="r${n}" value="N/A" aria-label="Non applicable"></td>
+     <td class="note"><input type="text" id="note${n}" placeholder="Observation (facultatif)"></td></tr>`;
+   });
+   out+="</tbody></table>";
+ });
+ $("criteria").innerHTML=out;
+ $("criteria").querySelectorAll("input").forEach(el=>el.addEventListener("change",updateScore));
+ updateScore();
+}
+function getAnswers(){
+ return currentRubric.map((c,i)=>{
+   const n=i+1, selected=document.querySelector(`input[name="r${n}"]:checked`);
+   return {...c,answer:selected?selected.value:"",note:$("note"+n)?.value||""};
+ });
+}
+function updateScore(){
+ const a=getAnswers(), done=a.filter(x=>x.answer).length, applicable=a.filter(x=>x.answer!=="N/A"&&x.answer!=="").length;
+ const yes=a.filter(x=>x.answer==="OUI").length, rate=applicable?Math.round(yes/applicable*100):null;
+ $("score").textContent=rate===null?"—":rate+" %";
+ $("countText").textContent=`${done} / ${a.length} critères renseignés · ${yes} OUI · ${a.filter(x=>x.answer==="NON").length} NON · ${a.filter(x=>x.answer==="N/A").length} N/A`;
+ $("progressBar").style.width=(done/a.length*100)+"%";
+ $("level").textContent=rate===null?"Complétez la grille pour obtenir le niveau.":level(rate)+" · Calcul sur les critères applicables.";
+}
+function level(rate){return rate>=90?"Expert":rate>=80?"Avancé":rate>=65?"Opérationnel":rate>=50?"En développement":"Insuffisant"}
+function collect(){
+ const answers=getAnswers(), applicable=answers.filter(x=>x.answer!=="N/A"&&x.answer!=="").length;
+ const yes=answers.filter(x=>x.answer==="OUI").length, rate=applicable?Math.round(yes/applicable*100):"";
+ return {
+ id:Date.now(),type:$("personType").value,typeLabel:labels[$("personType").value],
+ concession:$("concession").value,person:$("personName").value,evaluator:$("evaluator").value,
+ date:$("visitDate").value,time:$("visitTime").value,scenario:$("scenario").value,
+ score:rate,level:rate===""?"Non calculé":level(rate),yes,
+ no:answers.filter(x=>x.answer==="NON").length,na:answers.filter(x=>x.answer==="N/A").length,
+ total:answers.length,comment:$("generalComment").value,answers
+ };
+}
+function getHistory(){try{return JSON.parse(localStorage.getItem("mysteryVisitHistory")||"[]")}catch(e){return []}}
+function setHistory(h){localStorage.setItem("mysteryVisitHistory",JSON.stringify(h))}
+function save(){
+ const d=collect();
+ if(!d.answers.some(x=>x.answer)){alert("Veuillez renseigner au moins un critère avant l’enregistrement.");return}
+ const h=getHistory();h.unshift(d);setHistory(h);renderHistory();
+ $("message").textContent="Évaluation enregistrée dans l’historique de ce navigateur.";
+}
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
+function downloadCSV(rows,filename){
+ const csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(";")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
+function exportOne(d){
+ const rows=[
+ ["Type évalué","Collaborateur","Concession","Évaluateur","Date","Heure","Scénario","Score (%)","Niveau","OUI","NON","N/A","Commentaire général"],
+ [d.typeLabel,d.person,d.concession,d.evaluator,d.date,d.time,d.scenario,d.score,d.level,d.yes,d.no,d.na,d.comment],
+ [],
+ ["N°","Rubrique","Critère","Résultat","Fait observé / commentaire"]
+ ];
+ d.answers.forEach((a,i)=>rows.push([i+1,a.group,a.text,a.answer,a.note]));
+ downloadCSV(rows,`visite_mystere_${d.type}_${d.date||"sans-date"}.csv`);
+}
+function exportAll(){
+ const h=getHistory();
+ if(!h.length){alert("Aucune évaluation enregistrée à exporter.");return}
+ const rows=[["Type évalué","Collaborateur","Concession","Évaluateur","Date","Heure","Scénario","Score (%)","Niveau","OUI","NON","N/A","Commentaire général"]];
+ h.forEach(d=>rows.push([d.typeLabel,d.person,d.concession,d.evaluator,d.date,d.time,d.scenario,d.score,d.level,d.yes,d.no,d.na,d.comment]));
+ downloadCSV(rows,"historique_visites_mysteres.csv");
+}
+function renderHistory(){
+ const h=getHistory();
+ if(!h.length){$("history").innerHTML='<div class="empty">Aucune évaluation enregistrée pour le moment.</div>';return}
+ let s='<div style="overflow-x:auto"><table id="historyTable"><thead><tr><th>Date</th><th>Type</th><th>Collaborateur</th><th>Score</th><th>Niveau</th><th>Action</th></tr></thead><tbody>';
+ h.forEach(d=>s+=`<tr><td>${escapeHtml(d.date||"—")}</td><td>${escapeHtml(d.typeLabel)}</td><td>${escapeHtml(d.person||"—")}</td><td>${d.score===""?"—":d.score+" %"}</td><td>${escapeHtml(d.level)}</td><td><button class="secondary" onclick="downloadSaved(${d.id})">CSV</button></td></tr>`);
+ s+='</tbody></table></div>';$("history").innerHTML=s;
+}
+window.downloadSaved=id=>{const d=getHistory().find(x=>x.id===id);if(d)exportOne(d)};
+$("personType").addEventListener("change",render);
+$("saveBtn").addEventListener("click",save);
+$("exportCurrent").addEventListener("click",()=>{const d=collect();if(!d.answers.some(x=>x.answer)){alert("Veuillez renseigner au moins un critère avant l’export.");return}exportOne(d)});
+$("exportAll").addEventListener("click",exportAll);
+$("resetBtn").addEventListener("click",()=>{if(confirm("Effacer les réponses et les observations de la grille en cours ?")){render();$("generalComment").value="";$("message").textContent="La grille en cours a été réinitialisée."}});
+$("clearHistory").addEventListener("click",()=>{if(confirm("Supprimer définitivement l’historique enregistré dans ce navigateur ?")){localStorage.removeItem("mysteryVisitHistory");renderHistory()}});
+render();renderHistory();
+</script>
+</body>
+</html>
